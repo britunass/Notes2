@@ -1,0 +1,53 @@
+
+<%- include('partials/header', { title: 'Новая заметка' }) %>
+
+<div class="form-container">
+    <a href="/" class="back-link">← Назад к заметкам</a>
+
+    <h1>Создать заметку</h1>
+    <p>Запишите новую идею и добавьте необходимые теги.</p>
+
+    <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/add" method="POST" class="note-form">
+        <label for="title">Название заметки</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            maxlength="150"
+            required
+            value="<%= values.title || '' %>"
+            placeholder="Например, Мои планы"
+        >
+
+        <label for="content">Содержание (Markdown)</label>
+        <textarea
+            id="content"
+            name="content"
+            rows="12"
+            placeholder="# Заголовок&#10;&#10;Мой текст..."
+        ><%= values.content || '' %></textarea>
+
+        <label for="tags">Теги</label>
+        <input
+            type="text"
+            id="tags"
+            name="tags"
+            value="<%= values.tags || '' %>"
+            placeholder="учеба, идеи, работа"
+        >
+
+        <p class="form-hint">
+            Введите теги через запятую.
+        </p>
+
+        <button type="submit" class="button">
+            Сохранить заметку
+        </button>
+    </form>
+</div>
+
+<%- include('partials/footer') %>

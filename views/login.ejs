@@ -1,0 +1,39 @@
+
+<%- include('partials/header', { title: 'Вход' }) %>
+
+<section class="form-container login-container">
+    <h1>Вход в аккаунт</h1>
+
+    <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/login" method="POST" class="note-form">
+        <label for="username">Логин</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Пароль</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" class="button">Войти</button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        Нет аккаунта?
+        <a href="/register">Зарегистрироваться</a>
+    </p>
+</section>
+
+<%- include('partials/footer') %>

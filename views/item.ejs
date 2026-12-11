@@ -1,0 +1,42 @@
+
+<%- include('partials/header', { title: note.title }) %>
+
+<div class="page-heading">
+    <div>
+        <a href="/" class="back-link">← Все заметки</a>
+        <h1><%= note.title %></h1>
+
+        <div class="tags">
+            <% note.tags.forEach(tag => { %>
+                <span class="tag">#<%= tag %></span>
+            <% }) %>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="/edit/<%= note.id %>" class="button button-secondary">
+            Редактировать
+        </a>
+
+        <form action="/delete/<%= note.id %>" method="POST"
+              onsubmit="return confirm('Удалить заметку?')">
+            <button type="submit" class="button button-danger">
+                Удалить
+            </button>
+        </form>
+    </div>
+</div>
+
+<section class="note-view">
+    <div class="note-meta">
+        Создано: <%= new Date(note.created_at).toLocaleString('ru-RU') %>
+        <br>
+        Изменено: <%= new Date(note.updated_at).toLocaleString('ru-RU') %>
+    </div>
+
+    <div class="markdown-content">
+        <%- note.htmlContent %>
+    </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,43 @@
+
+<%- include('partials/header', { title: 'Редактирование заметки' }) %>
+
+<div class="form-container">
+    <a href="/item/<%= note.id %>" class="back-link">
+        ← Назад к заметке
+    </a>
+
+    <h1>Редактировать заметку</h1>
+
+    <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/edit/<%= note.id %>" method="POST" class="note-form">
+        <label for="title">Название</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            maxlength="150"
+            required
+            value="<%= note.title %>"
+        >
+
+        <label for="content">Содержание (Markdown)</label>
+        <textarea id="content" name="content" rows="12"><%= note.content %></textarea>
+
+        <label for="tags">Теги</label>
+        <input
+            type="text"
+            id="tags"
+            name="tags"
+            value="<%= note.tags.join(', ') %>"
+        >
+
+        <button type="submit" class="button">
+            Сохранить изменения
+        </button>
+    </form>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,43 @@
+
+<%- include('partials/header', { title: 'Журнал запросов' }) %>
+
+<h1>Журнал запросов</h1>
+<p>История обращений к серверу приложения.</p>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Дата и время</th>
+                <th>Метод</th>
+                <th>URL</th>
+                <th>IP</th>
+                <th>Пользователь</th>
+                <th>Код ответа</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <% if (logs.length === 0) { %>
+                <tr>
+                    <td colspan="7">Записей пока нет.</td>
+                </tr>
+            <% } %>
+
+            <% logs.forEach(log => { %>
+                <tr>
+                    <td><%= log.id %></td>
+                    <td><%= new Date(log.created_at).toLocaleString('ru-RU') %></td>
+                    <td><%= log.method %></td>
+                    <td><%= log.url %></td>
+                    <td><%= log.ip || '-' %></td>
+                    <td><%= log.username || 'Гость' %></td>
+                    <td><%= log.status_code || '-' %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('partials/footer') %>

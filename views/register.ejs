@@ -1,0 +1,55 @@
+
+<%- include('partials/header', { title: 'Регистрация' }) %>
+
+<section class="form-container login-container">
+    <h1>Регистрация</h1>
+
+    <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/register" method="POST" class="note-form">
+        <label for="username">Логин</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            value="<%= values.username || '' %>"
+            minlength="3"
+            maxlength="30"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Пароль</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            minlength="8"
+            autocomplete="new-password"
+            required
+        >
+
+        <label for="confirmPassword">Повторите пароль</label>
+        <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            minlength="8"
+            autocomplete="new-password"
+            required
+        >
+
+        <button type="submit" class="button">
+            Зарегистрироваться
+        </button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        Уже есть аккаунт?
+        <a href="/login">Войти</a>
+    </p>
+</section>
+
+<%- include('partials/footer') %>

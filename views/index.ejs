@@ -1,0 +1,52 @@
+
+<%- include('partials/header', { title: 'Мои заметки' }) %>
+
+<section class="page-heading">
+    <div>
+        <h1>Мои заметки</h1>
+        <p>Все ваши мысли, идеи и записи в одном месте.</p>
+    </div>
+
+    <a href="/add" class="button">+ Новая заметка</a>
+</section>
+
+<% if (notes.length === 0) { %>
+    <div class="empty-state">
+        <h2>Пока нет заметок</h2>
+        <p>Создайте первую заметку, чтобы начать работу.</p>
+        <a href="/add" class="button">Создать заметку</a>
+    </div>
+<% } else { %>
+
+    <div class="notes-grid">
+        <% notes.forEach(note => { %>
+            <article class="note-card">
+                <div class="note-card-content">
+                    <h2>
+                        <a href="/item/<%= note.id %>">
+                            <%= note.title %>
+                        </a>
+                    </h2>
+
+                    <p class="note-preview">
+                        <%= note.content.substring(0, 150) %>
+                    </p>
+
+                    <div class="tags">
+                        <% note.tags.forEach(tag => { %>
+                            <span class="tag">#<%= tag %></span>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <div class="note-date">
+                    Обновлено:
+                    <%= new Date(note.updated_at).toLocaleString('ru-RU') %>
+                </div>
+            </article>
+        <% }) %>
+    </div>
+
+<% } %>
+
+<%- include('partials/footer') %>

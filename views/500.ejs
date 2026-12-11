@@ -1,0 +1,16 @@
+
+<%- include('partials/header', { title: 'Ошибка 500' }) %>
+
+<div class="error-page">
+    <h1>500</h1>
+    <h2>Внутренняя ошибка сервера</h2>
+    <p>Во время обработки запроса произошла ошибка.</p>
+
+    <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <a href="/" class="button">На главную</a>
+</div>
+
+<%- include('partials/footer') %>
