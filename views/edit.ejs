@@ -1,4 +1,3 @@
-
 <%- include('partials/header', { title: 'Редактирование заметки' }) %>
 
 <div class="form-container">
@@ -10,33 +9,46 @@
 
     <% if (error) { %>
         <div class="alert alert-error"><%= error %></div>
+    <% } else if (typeof logsUnavailable !== 'undefined' && logsUnavailable) { %>
+        <div class="alert alert-error">
+            Журнал действий недоступен: редактирование заметок временно заблокировано.
+        </div>
     <% } %>
 
     <form action="/edit/<%= note.id %>" method="POST" class="note-form">
-        <label for="title">Название</label>
-        <input
-            type="text"
-            id="title"
-            name="title"
-            maxlength="150"
-            required
-            value="<%= note.title %>"
-        >
+        <fieldset <%= (typeof logsUnavailable !== 'undefined' && logsUnavailable) ? 'disabled' : '' %>>
+            <label for="title">Название</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                maxlength="25"
+                required
+                value="<%= note.title %>"
+            >
 
-        <label for="content">Содержание (Markdown)</label>
-        <textarea id="content" name="content" rows="12"><%= note.content %></textarea>
+            <label for="content">Содержание (Markdown)</label>
+            <textarea
+                id="content"
+                name="content"
+                rows="12"
+                maxlength="1000"
+                required
+            ><%= note.content %></textarea>
 
-        <label for="tags">Теги</label>
-        <input
-            type="text"
-            id="tags"
-            name="tags"
-            value="<%= note.tags.join(', ') %>"
-        >
+            <label for="tags">Теги</label>
+            <input
+                type="text"
+                id="tags"
+                name="tags"
+                maxlength="80"
+                value="<%= note.tags.join(', ') %>"
+            >
 
-        <button type="submit" class="button">
-            Сохранить изменения
-        </button>
+            <button type="submit" class="button">
+                Сохранить изменения
+            </button>
+        </fieldset>
     </form>
 </div>
 

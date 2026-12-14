@@ -1,3 +1,4 @@
+<% const shouldHideNavLinks = typeof hideNavLinks !== 'undefined' && hideNavLinks; %>
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -14,15 +15,22 @@
         <a href="/" class="logo">Notes<span>.</span></a>
 
         <nav class="navigation">
-            <a href="/">Главная</a>
-            <a href="/add">Добавить заметку</a>
+            <% if (!shouldHideNavLinks) { %>
+                <a href="/">Главная</a>
+            <% } %>
 
             <% if (user) { %>
                 <a href="/logs">Журнал запросов</a>
                 <form action="/logout" method="POST" class="inline-form">
-                    <button type="submit" class="nav-button">Выйти</button>
+                    <button
+                        type="submit"
+                        class="nav-button"
+                        <%= (typeof logsUnavailable !== 'undefined' && logsUnavailable) ? 'disabled' : '' %>
+                    >
+                        Выйти
+                    </button>
                 </form>
-            <% } else { %>
+            <% } else if (!shouldHideNavLinks) { %>
                 <a href="/login">Войти</a>
             <% } %>
         </nav>

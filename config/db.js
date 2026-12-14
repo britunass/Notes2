@@ -9,7 +9,6 @@ const pool = new Pool({
     password: process.env.DB_PASSWORD
 });
 
-// Проверка подключения к базе данных
 pool.on('connect', () => {
     console.log('Установлено соединение с PostgreSQL');
 });

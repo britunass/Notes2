@@ -1,10 +1,58 @@
-
 const express = require('express');
 const router = express.Router();
 
 const { pool, query } = require('../config/db');
 const { requireAuth } = require('../middleware/auth');
 const renderMarkdown = require('../utils/markdown');
+
+const MAX_TITLE_LENGTH = 25;
+const MAX_CONTENT_LENGTH = 1000;
+const MAX_TAGS_COUNT = 5;
+const MAX_TAG_LENGTH = 15;
+const MAX_TAGS_INPUT_LENGTH = 80;
+
+// Разбор тегов без молчаливой обрезки
+function parseTags(tagsInput) {
+    if (!tagsInput) {
+        return [];
+    }
+
+    return [...new Set(
+        String(tagsInput)
+            .split(',')
+            .map(tag => tag.trim().toLowerCase())
+            .filter(Boolean)
+    )];
+}
+
+// Валидация полей заметки и строки тегов
+function validateNoteInput({ title, content, rawTags, parsedTags }) {
+    if (!title || title.length > MAX_TITLE_LENGTH) {
+        return `Название заметки должно содержать от 1 до ${MAX_TITLE_LENGTH} символов.`;
+    }
+
+    const trimmedContent = content.trim();
+    if (!trimmedContent || content.length > MAX_CONTENT_LENGTH) {
+        return `Содержание заметки должно содержать от 1 до ${MAX_CONTENT_LENGTH} символов.`;
+    }
+
+    if (rawTags.length > MAX_TAGS_INPUT_LENGTH) {
+        return `Поле тегов не должно превышать ${MAX_TAGS_INPUT_LENGTH} символов.`;
+    }
+
+    if (parsedTags.length > MAX_TAGS_COUNT) {
+        return `Можно указать не более ${MAX_TAGS_COUNT} тегов.`;
+    }
+
+    const invalidTag = parsedTags.find(
+        tag => tag.length < 1 || tag.length > MAX_TAG_LENGTH
+    );
+    if (invalidTag) {
+        return `Каждый тег должен содержать от 1 до ${MAX_TAG_LENGTH} символов.`;
+    }
+
+    return null;
+}
 
 // Проверка корректности ID
 function isValidId(id) {
@@ -41,20 +89,6 @@ function isNoteOwner(note, userId) {
     return Number(note.user_id) === Number(userId);
 }
 
-// Преобразование строки тегов в массив
-function parseTags(tags) {
-    if (!tags) {
-        return [];
-    }
-
-    return [...new Set(
-        String(tags)
-            .split(',')
-            .map(tag => tag.trim().toLowerCase())
-            .filter(Boolean)
-    )].slice(0, 20);
-}
-
 // Добавление тегов к заметке
 async function saveTags(client, noteId, tags) {
     for (const name of tags) {
@@ -79,6 +113,13 @@ async function saveTags(client, noteId, tags) {
 // Главная страница: только заметки текущего пользователя
 router.get('/', requireAuth, async (req, res, next) => {
     try {
+        if (res.locals.logsUnavailable) {
+            return res.render('index', {
+                title: 'Мои заметки',
+                notes: []
+            });
+        }
+
         const result = await query(
             `SELECT
                 n.*,
@@ -108,6 +149,19 @@ router.get('/', requireAuth, async (req, res, next) => {
 // Просмотр заметки
 router.get('/item/:id', requireAuth, async (req, res, next) => {
     try {
+        if (res.locals.logsUnavailable) {
+            return res.render('item', {
+                note: {
+                    id: req.params.id,
+                    title: 'Просмотр недоступен',
+                    tags: [],
+                    created_at: new Date(),
+                    updated_at: new Date(),
+                    htmlContent: ''
+                }
+            });
+        }
+
         const note = await getNoteById(req.params.id);
 
         if (!note) {
@@ -138,18 +192,38 @@ router.get('/add', requireAuth, (req, res) => {
 
 // Добавление заметки
 router.post('/add', requireAuth, async (req, res, next) => {
+    if (res.locals.logsUnavailable) {
+        return res.status(503).render('add', {
+            title: 'Добавить заметку',
+            error: 'Действие заблокировано: недоступна таблица журнала.',
+            values: {
+                title: (req.body.title || '').trim(),
+                content: req.body.content || '',
+                tags: String(req.body.tags || '')
+            }
+        });
+    }
+
     const title = (req.body.title || '').trim();
     const content = req.body.content || '';
-    const tags = parseTags(req.body.tags);
+    const rawTags = String(req.body.tags || '');
+    const tags = parseTags(rawTags);
 
-    if (!title) {
+    const validationError = validateNoteInput({
+        title,
+        content,
+        rawTags,
+        parsedTags: tags
+    });
+
+    if (validationError) {
         return res.status(400).render('add', {
             title: 'Добавить заметку',
-            error: 'Введите название заметки.',
+            error: validationError,
             values: {
                 title,
                 content,
-                tags: req.body.tags || ''
+                tags: rawTags
             }
         });
     }
@@ -191,6 +265,19 @@ router.post('/add', requireAuth, async (req, res, next) => {
 // Страница редактирования заметки
 router.get('/edit/:id', requireAuth, async (req, res, next) => {
     try {
+        if (res.locals.logsUnavailable) {
+            return res.render('edit', {
+                title: 'Редактировать заметку',
+                note: {
+                    id: req.params.id,
+                    title: '',
+                    content: '',
+                    tags: []
+                },
+                error: null
+            });
+        }
+
         const note = await getNoteById(req.params.id);
 
         if (!note) {
@@ -215,7 +302,21 @@ router.get('/edit/:id', requireAuth, async (req, res, next) => {
 router.post('/edit/:id', requireAuth, async (req, res, next) => {
     const title = (req.body.title || '').trim();
     const content = req.body.content || '';
-    const tags = parseTags(req.body.tags);
+    const rawTags = String(req.body.tags || '');
+    const tags = parseTags(rawTags);
+
+    if (res.locals.logsUnavailable) {
+        return res.status(503).render('edit', {
+            title: 'Редактировать заметку',
+            note: {
+                id: req.params.id,
+                title,
+                content,
+                tags
+            },
+            error: 'Действие заблокировано: недоступна таблица журнала.'
+        });
+    }
 
     let client;
 
@@ -230,7 +331,14 @@ router.post('/edit/:id', requireAuth, async (req, res, next) => {
             return res.status(403).render('403');
         }
 
-        if (!title) {
+        const validationError = validateNoteInput({
+            title,
+            content,
+            rawTags,
+            parsedTags: tags
+        });
+
+        if (validationError) {
             return res.status(400).render('edit', {
                 title: 'Редактировать заметку',
                 note: {
@@ -239,7 +347,7 @@ router.post('/edit/:id', requireAuth, async (req, res, next) => {
                     content,
                     tags
                 },
-                error: 'Введите название заметки.'
+                error: validationError
             });
         }
 
@@ -288,6 +396,19 @@ router.post('/edit/:id', requireAuth, async (req, res, next) => {
 
 // Удаление заметки
 router.post('/delete/:id', requireAuth, async (req, res, next) => {
+    if (res.locals.logsUnavailable) {
+        return res.status(503).render('item', {
+            note: {
+                id: req.params.id,
+                title: 'Просмотр недоступен',
+                tags: [],
+                created_at: new Date(),
+                updated_at: new Date(),
+                htmlContent: ''
+            }
+        });
+    }
+
     try {
         const note = await getNoteById(req.params.id);
 

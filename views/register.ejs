@@ -1,49 +1,56 @@
-
-<%- include('partials/header', { title: 'Регистрация' }) %>
+<%- include('partials/header', { title: 'Регистрация', hideNavLinks: true }) %>
 
 <section class="form-container login-container">
     <h1>Регистрация</h1>
 
     <% if (error) { %>
         <div class="alert alert-error"><%= error %></div>
+    <% } else if (typeof logsUnavailable !== 'undefined' && logsUnavailable) { %>
+        <div class="alert alert-error">
+            Журнал действий недоступен: регистрация временно заблокирована.
+        </div>
     <% } %>
 
     <form action="/register" method="POST" class="note-form">
-        <label for="username">Логин</label>
-        <input
-            type="text"
-            id="username"
-            name="username"
-            value="<%= values.username || '' %>"
-            minlength="3"
-            maxlength="30"
-            autocomplete="username"
-            required
-        >
+        <fieldset <%= (typeof logsUnavailable !== 'undefined' && logsUnavailable) ? 'disabled' : '' %>>
+            <label for="username">Логин</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                value="<%= values.username || '' %>"
+                minlength="3"
+                maxlength="20"
+                autocomplete="username"
+                required
+            >
 
-        <label for="password">Пароль</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            minlength="8"
-            autocomplete="new-password"
-            required
-        >
+            <label for="password">Пароль</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                minlength="8"
+                maxlength="20"
+                autocomplete="new-password"
+                required
+            >
 
-        <label for="confirmPassword">Повторите пароль</label>
-        <input
-            type="password"
-            id="confirmPassword"
-            name="confirmPassword"
-            minlength="8"
-            autocomplete="new-password"
-            required
-        >
+            <label for="confirmPassword">Повторите пароль</label>
+            <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                minlength="8"
+                maxlength="20"
+                autocomplete="new-password"
+                required
+            >
 
-        <button type="submit" class="button">
-            Зарегистрироваться
-        </button>
+            <button type="submit" class="button">
+                Зарегистрироваться
+            </button>
+        </fieldset>
     </form>
 
     <p style="margin-top: 20px;">

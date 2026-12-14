@@ -1,4 +1,3 @@
-
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const router = express.Router();
@@ -30,23 +29,39 @@ router.get('/register', (req, res) => {
 
 // Обработка регистрации
 router.post('/register', async (req, res, next) => {
+    if (res.locals.logsUnavailable) {
+        return res.status(503).render('register', {
+            title: 'Регистрация',
+            error: 'Действие заблокировано: недоступна таблица журнала.',
+            values: { username: (req.body.username || '').trim() }
+        });
+    }
+
     try {
         const username = (req.body.username || '').trim();
         const password = req.body.password || '';
         const confirmPassword = req.body.confirmPassword || '';
 
-        if (username.length < 3 || username.length > 30) {
+        if (username.length < 3 || username.length > 20) {
             return res.status(400).render('register', {
                 title: 'Регистрация',
-                error: 'Логин должен содержать от 3 до 30 символов.',
+                error: 'Логин должен содержать от 3 до 20 символов.',
                 values: { username }
             });
         }
 
-        if (password.length < 8) {
+        if (password.length < 8 || password.length > 20) {
             return res.status(400).render('register', {
                 title: 'Регистрация',
-                error: 'Пароль должен содержать не менее 8 символов.',
+                error: 'Пароль должен содержать от 8 до 20 символов.',
+                values: { username }
+            });
+        }
+
+        if (confirmPassword.length > 20) {
+            return res.status(400).render('register', {
+                title: 'Регистрация',
+                error: 'Повтор пароля не должен превышать 20 символов.',
                 values: { username }
             });
         }
@@ -113,9 +128,23 @@ router.get('/login', (req, res) => {
 
 // Обработка входа
 router.post('/login', async (req, res, next) => {
+    if (res.locals.logsUnavailable) {
+        return res.status(503).render('login', {
+            title: 'Вход',
+            error: 'Действие заблокировано: недоступна таблица журнала.'
+        });
+    }
+
     try {
         const username = (req.body.username || '').trim();
         const password = req.body.password || '';
+
+        if (username.length > 20 || password.length > 20) {
+            return res.status(401).render('login', {
+                title: 'Вход',
+                error: 'Неверный логин или пароль.'
+            });
+        }
 
         const result = await query(
             'SELECT id, username, password_hash FROM users WHERE username = $1',
@@ -164,6 +193,13 @@ router.post('/login', async (req, res, next) => {
 
 // Выход
 router.post('/logout', (req, res, next) => {
+    if (res.locals.logsUnavailable) {
+        return res.status(503).render('login', {
+            title: 'Вход',
+            error: 'Действие заблокировано: недоступна таблица журнала.'
+        });
+    }
+
     req.session.destroy((error) => {
         if (error) return next(error);
 

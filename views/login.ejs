@@ -1,33 +1,42 @@
-
-<%- include('partials/header', { title: 'Вход' }) %>
+<%- include('partials/header', { title: 'Вход', hideNavLinks: true }) %>
 
 <section class="form-container login-container">
     <h1>Вход в аккаунт</h1>
 
     <% if (error) { %>
         <div class="alert alert-error"><%= error %></div>
+    <% } else if (typeof logsUnavailable !== 'undefined' && logsUnavailable) { %>
+        <div class="alert alert-error">
+            Журнал действий недоступен: вход временно заблокирован.
+        </div>
     <% } %>
 
     <form action="/login" method="POST" class="note-form">
-        <label for="username">Логин</label>
-        <input
-            type="text"
-            id="username"
-            name="username"
-            autocomplete="username"
-            required
-        >
+        <fieldset <%= (typeof logsUnavailable !== 'undefined' && logsUnavailable) ? 'disabled' : '' %>>
+            <label for="username">Логин</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                minlength="3"
+                maxlength="20"
+                autocomplete="username"
+                required
+            >
 
-        <label for="password">Пароль</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            autocomplete="current-password"
-            required
-        >
+            <label for="password">Пароль</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                minlength="8"
+                maxlength="20"
+                autocomplete="current-password"
+                required
+            >
 
-        <button type="submit" class="button">Войти</button>
+            <button type="submit" class="button">Войти</button>
+        </fieldset>
     </form>
 
     <p style="margin-top: 20px;">

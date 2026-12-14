@@ -15,20 +15,16 @@ const { setUser } = require('./middleware/auth');
 const { notFound, errorHandler } =
     require('./middleware/errorHandler');
 
-// Маршруты
 const authRoutes = require('./routes/auth');
 const notesRoutes = require('./routes/notes');
 const logsRoutes = require('./routes/logs');
 
-// Настройка EJS
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Обработка данных форм и JSON
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Настройка пользовательских сессий
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -40,16 +36,12 @@ app.use(session({
     }
 }));
 
-// Передача пользователя в EJS
 app.use(setUser);
 
-// Логирование запросов
 app.use(logger);
 
-// Подключение статических файлов
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Проверка соединения с PostgreSQL
 app.get('/test-db', async (req, res, next) => {
     try {
         const result = await pool.query('SELECT NOW() AS current_time');
@@ -65,16 +57,13 @@ app.get('/test-db', async (req, res, next) => {
     }
 });
 
-// Подключение маршрутов
 app.use('/', authRoutes);
 app.use('/', notesRoutes);
 app.use('/', logsRoutes);
 
-// Обработка ошибок 404 и 500
 app.use(notFound);
 app.use(errorHandler);
 
-// Запуск сервера
 app.listen(PORT, () => {
     console.log('================================');
     console.log('Notes — приложение запущено');
